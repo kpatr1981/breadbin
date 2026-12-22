@@ -1,0 +1,33 @@
+The interactive input words are done and in forth.s. They pass in the simulator, but I haven't run them on your hardware. They read from standard input, so a program loaded from a file can ask the user questions.
+
+Word	Stack effect	What it does
+key	( -- char )	Next character from standard input, or -1 at end of input.
+accept	( addr n1 -- n2 )	Reads one line into the buffer, keeping at most n1 characters. Returns the count without the newline, or -1 at end of input.
+type	( addr u -- )	Prints u characters.
+pad	( -- addr )	A 128-byte scratch buffer for accept.
+number?	( addr u -- n flag )	Converts text to a number. The flag is -1 on success and 0 on failure. Accepts decimal digits with an optional leading -, up to 7 characters.
+bl, char, [char]		Character codes. Use char outside definitions and [char] inside them.
+
+A prompt and answer looks like this:
+
+: ask-number  ." Number? " pad 20 accept pad swap number? 0= if drop 0 then ;
+
+Things to know:
+
+key and the newline: key returns characters as the console delivers them, so a line ends with 10. After the first key of a line, the rest of that line, including its newline, is still waiting for the next key. For questions, use accept instead (the manual's yes/no example does).
+Extra characters: accept discards characters beyond the n1 you asked for.
+Cooked mode only: on a normal terminal the user presses Enter first. Pressing a key with no Enter, and a key? that tests whether a key is waiting, need the OS's console mode.
+
+I checked these against a simulated console in both line mode and one-key-at-a-time mode. The checks included over-long lines, an empty line, bad numbers, and end of input.
+
+To test on your machine:
+
+forth test_input.fs < test_input.in should print hello, then 21 passed, 0 failed, then ALL TESTS PASSED, as in test_input.expected. This assumes your shell supports < redirection.
+If it doesn't, run forth test_input.fs and type these seven lines: hello, an empty line, abcdef, xyz, -42, abc, 12345678, then one more: 31000. Then end the input (Ctrl-D, or however your console signals end of file).
+regress.fs now has 228 checks and needs no input. It covers char, [char], bl, pad, number? and type.
+
+The manual forth.md has a new "Interactive input and text" section with an example I ran.
+
+What I assumed. I couldn't see con_read, the console read routine, since only file.s and jtab.s were uploaded. I assumed the console returns a whole line with the byte count in r1, and 0 at end of input, which is how your original refill already treated it. If key or accept misbehave on the real console, that's the first thing to check.
+
+Single-keypress input. For key without Enter, and for key?, send me sys_conmode and con_read from the console source, and the name of its constant in breadbin.inc. jtab.s shows the call exists, but not how it behaves.

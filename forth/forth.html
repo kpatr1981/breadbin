@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>forth</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="forth1-breadbin-forth">FORTH(1) — Breadbin Forth</h1>
+<h2 id="name">NAME</h2>
+<p><strong>forth</strong> — a small Forth interpreter for Breadbin</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>forth [file]</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>forth</code> is an interactive and batch Forth interpreter with
+16-bit cells. It reads source text from <em>file</em> if one is named,
+otherwise from standard input, and executes it one line at a time. It
+exits when its input ends.</p>
+<p>If standard input is a terminal, <code>forth</code> prints the prompt
+<code>ok</code> before each line it reads. When reading a file, or when
+input is redirected or piped, it prints no prompt.</p>
+<h2 id="input">INPUT</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Case</td>
+<td><strong>Case-sensitive.</strong> All built-in words are lower
+case.</td>
+</tr>
+<tr class="even">
+<td>Line endings</td>
+<td>LF, CR and CRLF are all accepted. A last line with no newline is
+still executed.</td>
+</tr>
+<tr class="odd">
+<td>Word length</td>
+<td>Up to 31 characters. A longer word is truncated to 31 characters and
+will normally be reported as unknown.</td>
+</tr>
+<tr class="even">
+<td>Line length</td>
+<td>Up to 254 characters. A longer line is split at the first whitespace
+after column 224 and continues as a new line.</td>
+</tr>
+<tr class="odd">
+<td>Comments</td>
+<td><code>\</code> comments to end of line. <code>( ... )</code>
+comments to the closing <code>)</code>, and may span lines. A space must
+follow <code>\</code> and <code>(</code>.</td>
+</tr>
+<tr class="even">
+<td>State across lines</td>
+<td>The compile state persists, so a definition may be written over
+several lines.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="numbers">Numbers</h3>
+<p>Numbers are 16-bit <strong>decimal</strong> integers. A leading
+<code>-</code> makes a literal negative (<code>-5</code>,
+<code>-32768</code>). There is no hexadecimal input and no
+<code>base</code>. A lone <code>-</code> is the subtraction word.</p>
+<p>Cells are untyped. <code>.</code> prints a cell as an
+<strong>unsigned</strong> value, so <code>-1 .</code> prints
+<code>65535</code>. Signed words (<code>&lt;</code>, <code>&gt;</code>,
+<code>/mod</code>, <code>/</code>, <code>mod</code>,
+<code>negate</code>) interpret the same bits as two’s complement.</p>
+<p>Flags are <code>0</code> (false) and <code>-1</code> (true, all bits
+set). <code>if</code>, <code>until</code> and <code>while</code> treat
+any non-zero value as true.</p>
+<h2 id="words">WORDS</h2>
+<p>Stack effects are written <code>( before -- after )</code>, with the
+top of stack on the right.</p>
+<h3 id="arithmetic">Arithmetic</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td><code>( a b -- a+b )</code></td>
+<td>Add.</td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td><code>( a b -- a-b )</code></td>
+<td>Subtract.</td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td><code>( a b -- a*b )</code></td>
+<td>Multiply, keeping the low 16 bits.</td>
+</tr>
+<tr class="even">
+<td><code>/mod</code></td>
+<td><code>( n1 n2 -- rem quot )</code></td>
+<td>Signed division, <strong>floored</strong>: the remainder has the
+sign of the divisor.</td>
+</tr>
+<tr class="odd">
+<td><code>/</code></td>
+<td><code>( n1 n2 -- quot )</code></td>
+<td>Signed floored quotient.</td>
+</tr>
+<tr class="even">
+<td><code>mod</code></td>
+<td><code>( n1 n2 -- rem )</code></td>
+<td>Signed floored remainder.</td>
+</tr>
+<tr class="odd">
+<td><code>u/mod</code></td>
+<td><code>( u1 u2 -- urem uquot )</code></td>
+<td>Unsigned division.</td>
+</tr>
+<tr class="even">
+<td><code>um/mod</code></td>
+<td><code>( ud-lo ud-hi u -- urem uquot )</code></td>
+<td>Unsigned 32-bit by 16-bit division. The quotient must fit in 16
+bits.</td>
+</tr>
+<tr class="odd">
+<td><code>negate</code></td>
+<td><code>( n -- -n )</code></td>
+<td>Two’s complement.</td>
+</tr>
+<tr class="even">
+<td><code>abs</code></td>
+<td><code>( n -- \|n\| )</code></td>
+<td>Absolute value. <code>-32768 abs</code> stays
+<code>-32768</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>1+</code> <code>1-</code></td>
+<td><code>( n -- n±1 )</code></td>
+<td>Add or subtract one.</td>
+</tr>
+<tr class="even">
+<td><code>2*</code></td>
+<td><code>( n -- 2n )</code></td>
+<td>Shift left one bit. Same word as <code>cells</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>2/</code></td>
+<td><code>( n -- n/2 )</code></td>
+<td>Arithmetic shift right: the sign is kept.</td>
+</tr>
+<tr class="even">
+<td><code>min</code> <code>max</code></td>
+<td><code>( a b -- x )</code></td>
+<td>Smaller or larger of two <strong>signed</strong> values.</td>
+</tr>
+</tbody>
+</table>
+<p>Division by zero in any of these words is an error
+(<code>division by zero</code>).</p>
+<h3 id="logic-and-comparison">Logic and comparison</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>and</code> <code>or</code> <code>xor</code></td>
+<td><code>( a b -- x )</code></td>
+<td>Bitwise operations.</td>
+</tr>
+<tr class="even">
+<td><code>invert</code></td>
+<td><code>( x -- ~x )</code></td>
+<td>Bitwise complement.</td>
+</tr>
+<tr class="odd">
+<td><code>=</code> <code>&lt;&gt;</code></td>
+<td><code>( a b -- flag )</code></td>
+<td>Equal, not equal.</td>
+</tr>
+<tr class="even">
+<td><code>&lt;</code> <code>&gt;</code></td>
+<td><code>( a b -- flag )</code></td>
+<td>Signed comparison.</td>
+</tr>
+<tr class="odd">
+<td><code>0=</code></td>
+<td><code>( x -- flag )</code></td>
+<td>True if zero.</td>
+</tr>
+<tr class="even">
+<td><code>0&lt;</code> <code>0&gt;</code></td>
+<td><code>( n -- flag )</code></td>
+<td>True if negative, or if positive (non-zero and not negative).</td>
+</tr>
+<tr class="odd">
+<td><code>u&lt;</code></td>
+<td><code>( a b -- flag )</code></td>
+<td>Unsigned less-than.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stack">Stack</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dup</code></td>
+<td><code>( x -- x x )</code></td>
+</tr>
+<tr class="even">
+<td><code>drop</code></td>
+<td><code>( x -- )</code></td>
+</tr>
+<tr class="odd">
+<td><code>swap</code></td>
+<td><code>( a b -- b a )</code></td>
+</tr>
+<tr class="even">
+<td><code>over</code></td>
+<td><code>( a b -- a b a )</code></td>
+</tr>
+<tr class="odd">
+<td><code>rot</code></td>
+<td><code>( a b c -- b c a )</code></td>
+</tr>
+<tr class="even">
+<td><code>nip</code></td>
+<td><code>( a b -- b )</code></td>
+</tr>
+<tr class="odd">
+<td><code>tuck</code></td>
+<td><code>( a b -- b a b )</code></td>
+</tr>
+<tr class="even">
+<td><code>2dup</code></td>
+<td><code>( a b -- a b a b )</code></td>
+</tr>
+<tr class="odd">
+<td><code>?dup</code></td>
+<td><code>( x -- x x \| 0 )</code>, duplicates only if non-zero</td>
+</tr>
+<tr class="even">
+<td><code>depth</code></td>
+<td><code>( -- n )</code>, the number of cells on the stack</td>
+</tr>
+</tbody>
+</table>
+<h3 id="return-stack">Return stack</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&gt;r</code></td>
+<td><code>( x -- ) ( R: -- x )</code></td>
+<td>Move a cell to the return stack.</td>
+</tr>
+<tr class="even">
+<td><code>r&gt;</code></td>
+<td><code>( -- x ) ( R: x -- )</code></td>
+<td>Move a cell back.</td>
+</tr>
+<tr class="odd">
+<td><code>r@</code></td>
+<td><code>( -- x ) ( R: x -- x )</code></td>
+<td>Copy the top of the return stack. Same word as <code>i</code>.</td>
+</tr>
+<tr class="even">
+<td><code>j</code></td>
+<td><code>( -- n )</code></td>
+<td>Index of the next outer <code>do</code> loop, from inside an inner
+loop.</td>
+</tr>
+<tr class="odd">
+<td><code>unloop</code></td>
+<td><code>( -- )</code></td>
+<td>Discard the current loop’s parameters. Required before
+<code>exit</code> inside a loop.</td>
+</tr>
+</tbody>
+</table>
+<p>Use these in pairs within one definition. A definition’s return
+address and any <code>do</code> loop parameters live on the same
+stack.</p>
+<h3 id="memory">Memory</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@</code></td>
+<td><code>( addr -- x )</code></td>
+<td>Fetch a 16-bit cell.</td>
+</tr>
+<tr class="even">
+<td><code>!</code></td>
+<td><code>( x addr -- )</code></td>
+<td>Store a 16-bit cell.</td>
+</tr>
+<tr class="odd">
+<td><code>+!</code></td>
+<td><code>( n addr -- )</code></td>
+<td>Add <em>n</em> to the cell at <em>addr</em>.</td>
+</tr>
+<tr class="even">
+<td><code>c@</code></td>
+<td><code>( addr -- byte )</code></td>
+<td>Fetch a byte. Same word as <code>peek</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>c!</code></td>
+<td><code>( byte addr -- )</code></td>
+<td>Store a byte. Same word as <code>poke</code>.</td>
+</tr>
+<tr class="even">
+<td><code>peek</code> <code>poke</code></td>
+<td>as <code>c@</code> <code>c!</code></td>
+<td>The original names, kept for compatibility.</td>
+</tr>
+<tr class="odd">
+<td><code>2@</code></td>
+<td><code>( addr -- x1 x2 )</code></td>
+<td>Fetch two cells. <em>x2</em> is at <em>addr</em>, <em>x1</em> at
+<em>addr</em>+2.</td>
+</tr>
+<tr class="even">
+<td><code>2!</code></td>
+<td><code>( x1 x2 addr -- )</code></td>
+<td>Store two cells, the reverse of <code>2@</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>fill</code></td>
+<td><code>( addr u char -- )</code></td>
+<td>Set <em>u</em> bytes to <em>char</em>.</td>
+</tr>
+<tr class="even">
+<td><code>cmove</code></td>
+<td><code>( src dst u -- )</code></td>
+<td>Copy <em>u</em> bytes from low to high addresses. Overlapping
+regions with <em>dst</em> above <em>src</em> are smeared.</td>
+</tr>
+<tr class="odd">
+<td><code>move</code></td>
+<td><code>( src dst u -- )</code></td>
+<td>Copy <em>u</em> bytes, correct for overlapping regions.</td>
+</tr>
+<tr class="even">
+<td><code>cells</code></td>
+<td><code>( n -- 2n )</code></td>
+<td>Size of <em>n</em> cells in bytes.</td>
+</tr>
+<tr class="odd">
+<td><code>cell+</code></td>
+<td><code>( addr -- addr+2 )</code></td>
+<td>Address of the next cell.</td>
+</tr>
+</tbody>
+</table>
+<p>The memory-writing words check that the operands are really on the
+stack before they write, so an empty stack gives
+<code>stack underflow</code> and not a stray write.</p>
+<h3 id="dictionary-space">Dictionary space</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>here</code></td>
+<td><code>( -- addr )</code></td>
+<td>Address of the next free dictionary byte.</td>
+</tr>
+<tr class="even">
+<td><code>,</code></td>
+<td><code>( x -- )</code></td>
+<td>Append a cell at <code>here</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>c,</code></td>
+<td><code>( char -- )</code></td>
+<td>Append a byte at <code>here</code>.</td>
+</tr>
+<tr class="even">
+<td><code>allot</code></td>
+<td><code>( n -- )</code></td>
+<td>Advance <code>here</code> by <em>n</em> bytes. <em>n</em> may be
+negative to give space back.</td>
+</tr>
+</tbody>
+</table>
+<p>These raise <code>dictionary full</code> if the result would leave
+the dictionary.</p>
+<h3 id="input-and-output">Input and output</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.</code></td>
+<td><code>( n -- )</code></td>
+<td>Print <em>n</em> as an unsigned decimal followed by a space.</td>
+</tr>
+<tr class="even">
+<td><code>emit</code></td>
+<td><code>( char -- )</code></td>
+<td>Print one character.</td>
+</tr>
+<tr class="odd">
+<td><code>space</code></td>
+<td><code>( -- )</code></td>
+<td>Print a space.</td>
+</tr>
+<tr class="even">
+<td><code>cr</code></td>
+<td><code>( -- )</code></td>
+<td>Print a newline.</td>
+</tr>
+<tr class="odd">
+<td><code>.s</code></td>
+<td><code>( -- )</code></td>
+<td>Print every cell on the stack, bottom first, without changing
+it.</td>
+</tr>
+<tr class="even">
+<td><code>words</code></td>
+<td><code>( -- )</code></td>
+<td>List the visible words, newest first, then a newline.</td>
+</tr>
+<tr class="odd">
+<td><code>."</code></td>
+<td><code>( -- )</code></td>
+<td>Print the text up to the closing <code>"</code>. Works inside a
+definition and at the prompt.</td>
+</tr>
+<tr class="even">
+<td><code>clock</code></td>
+<td><code>( -- lo hi )</code></td>
+<td>Seconds since the epoch as a 32-bit value, low cell first, high cell
+on top.</td>
+</tr>
+<tr class="odd">
+<td><code>sleep</code></td>
+<td><code>( ticks -- )</code></td>
+<td>Sleep for <em>ticks</em>, in the units of the Breadbin
+<code>SYS_SLEEP</code> call.</td>
+</tr>
+</tbody>
+</table>
+<p>Within <code>."</code>, whitespace directly after <code>."</code> is
+skipped, so the text cannot start with a space. The string must end on
+the same line (<code>missing "</code> otherwise).</p>
+<h3 id="interactive-input-and-text">Interactive input and text</h3>
+<p>These words read from <strong>standard input</strong> (the keyboard,
+or a redirected file). They work whether <code>forth</code> is reading
+its program from a file or from the terminal, so a program loaded from a
+file can ask the user questions.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Stack effect</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>key</code></td>
+<td><code>( -- char )</code></td>
+<td>Next character from standard input. Returns <strong>-1</strong> at
+end of input.</td>
+</tr>
+<tr class="even">
+<td><code>accept</code></td>
+<td><code>( addr n1 -- n2 )</code></td>
+<td>Read one line into <em>addr</em>, keeping at most <em>n1</em>
+characters. Returns the number kept, <strong>excluding</strong> the
+end-of-line character. Extra characters on the line are discarded.
+Returns <strong>-1</strong> at end of input.</td>
+</tr>
+<tr class="odd">
+<td><code>type</code></td>
+<td><code>( addr u -- )</code></td>
+<td>Print <em>u</em> characters starting at <em>addr</em>.</td>
+</tr>
+<tr class="even">
+<td><code>pad</code></td>
+<td><code>( -- addr )</code></td>
+<td>Address of a 128-byte scratch buffer, for use with
+<code>accept</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>bl</code></td>
+<td><code>( -- 32 )</code></td>
+<td>The space character.</td>
+</tr>
+<tr class="even">
+<td><code>char</code></td>
+<td><code>( "c" -- c )</code></td>
+<td>Character code of the first letter of the next word. Use outside
+definitions.</td>
+</tr>
+<tr class="odd">
+<td><code>[char]</code></td>
+<td><code>( "c" -- )</code></td>
+<td>Inside a definition, compile the character code of the next word as
+a literal.</td>
+</tr>
+<tr class="even">
+<td><code>raw</code></td>
+<td><code>( -- )</code></td>
+<td>Switch the console to <strong>raw mode</strong>: <code>key</code>
+returns each key as it is pressed, with no Enter, no echo and no line
+editing.</td>
+</tr>
+<tr class="odd">
+<td><code>cooked</code></td>
+<td><code>( -- )</code></td>
+<td>Back to line mode: echo, editing, and a line is delivered only after
+Enter.</td>
+</tr>
+<tr class="even">
+<td><code>conmode</code></td>
+<td><code>( n -- )</code></td>
+<td><code>0</code> cooked, <code>1</code> raw, <code>2</code> raw
+without the blinking cursor (for a program that draws its own
+screen).</td>
+</tr>
+<tr class="odd">
+<td><code>key?</code></td>
+<td><code>( -- flag )</code></td>
+<td>True if <code>key</code> would return at once instead of waiting.
+Mainly useful in raw mode.</td>
+</tr>
+<tr class="even">
+<td><code>number?</code></td>
+<td><code>( addr u -- n flag )</code></td>
+<td>Convert <em>u</em> characters at <em>addr</em> to a number.
+<em>flag</em> is -1 and <em>n</em> is the value on success. On failure
+<em>flag</em> is 0 and <em>n</em> is 0. Accepts decimal digits with an
+optional leading <code>-</code>, up to 7 characters.</td>
+</tr>
+</tbody>
+</table>
+<p><code>key</code> returns characters as the console delivers them. In
+<strong>cooked</strong> mode (the default) a line ends with 10 and must
+be finished with Enter before <code>key</code> sees it. In
+<strong>raw</strong> mode <code>key</code> returns each key at once.
+Return arrives as 10, Delete as 8, and the cursor and function keys
+arrive as the codes below.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Code</th>
+<th>Key</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Up</td>
+<td>16</td>
+<td>Home</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Down</td>
+<td>14</td>
+<td>Clr</td>
+<td>12</td>
+</tr>
+<tr class="odd">
+<td>Left</td>
+<td>2</td>
+<td>Delete</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>Right</td>
+<td>6</td>
+<td>Return</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>F1 F3 F5 F7</td>
+<td>133 134 135 136</td>
+<td>Ctrl-A to Ctrl-Z</td>
+<td>1 to 26</td>
+</tr>
+</tbody>
+</table>
+<p>The mode change applies to the console only. If standard input is a
+file or a pipe, <code>raw</code> and <code>cooked</code> have no effect,
+<code>key</code> simply reads the file, and <code>key?</code> is always
+true. Switching mode discards any half-read line. When
+<code>forth</code> is waiting for a command at its own prompt the
+console is always cooked again, and the kernel returns the console to
+cooked mode when the program exits.</p>
+<p>In raw mode <code>accept</code> does its own echo and editing: it
+echoes the characters, handles Delete, and ignores cursor and function
+keys, so it can be used for text entry in a raw-mode program.</p>
+<p><code>key?</code> looks at the C64 KERNAL keyboard queue length
+(location <code>$C6</code>), so it is specific to a real or emulated C64
+console. <code>accept</code> and <code>key</code> share one buffer, so
+they can be mixed freely: <code>key</code> takes the next character of
+the line <code>accept</code> has not consumed.</p>
+<p>A prompt-and-answer example:</p>
+<pre><code>: ask-number ( -- n )
+  .&quot; Number? &quot;
+  pad 20 accept          \ ( count )
+  pad swap number?       \ ( n flag )
+  0= if drop 0 then ;    \ not a number: use 0
+
+: yes? ( -- flag )
+  .&quot; Continue (y/n)? &quot;
+  pad 10 accept 0&gt;          \ did the user type anything?
+  if pad c@ [char] y = else 0 then ;</code></pre>
+<p><code>accept</code> takes the whole line, so nothing is left waiting.
+With <code>key</code>, the rest of the line, including its newline, is
+still pending after the first character, and the next <code>key</code>
+returns it (10). Use <code>accept</code> for questions, and
+<code>key</code> when you want to process a line character by
+character.</p>
+<p>To run a program unattended, redirect the input:
+<code>forth prog.fs &lt; answers.txt</code>.</p>
+<h2 id="defining-words">DEFINING WORDS</h2>
+<h3 id="colon-definitions">Colon definitions</h3>
+<pre><code>: name  ... ;</code></pre>
+<p><code>:</code> starts a definition and <code>;</code> ends it. A word
+is hidden from lookup while it is being defined, so a definition cannot
+call itself by name. Use <code>recurse</code>:</p>
+<pre><code>: fact  dup 1 &gt; if dup 1 - recurse * then ;
+5 fact .          \ 120</code></pre>
+<p>Redefining a word is allowed. The new definition takes effect for
+later input, while earlier definitions keep calling the old one.</p>
+<h3 id="variables-and-constants">Variables and constants</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Usage</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>variable</code></td>
+<td><code>variable name</code></td>
+<td>Define <em>name</em>, with one cell of storage initialised to 0.
+<em>name</em> pushes its address.</td>
+</tr>
+<tr class="even">
+<td><code>constant</code></td>
+<td><code>n constant name</code></td>
+<td>Define <em>name</em> as the value <em>n</em>. <em>name</em> pushes
+the value.</td>
+</tr>
+</tbody>
+</table>
+<p>Both are for use outside definitions (<code>interpret only</code>
+otherwise). A constant is compiled into definitions as a literal.</p>
+<p>An array follows from <code>allot</code>:</p>
+<pre><code>variable table  3 cells allot      \ four cells in a row
+10 table !   20 table cell+ !
+table 2@ . .                       \ prints 10 20</code></pre>
+<h3 id="immediate-words">Immediate words</h3>
+<p><code>immediate</code> marks the most recently defined word so that
+it runs while a definition is being compiled instead of being compiled
+into it. Use it directly after the closing <code>;</code>.</p>
+<pre><code>: show  .&quot; compiling&quot; cr ;  immediate
+: demo  show 9 . ;         \ prints &quot;compiling&quot; while demo is defined
+demo                       \ prints 9</code></pre>
+<h2 id="control-structures">CONTROL STRUCTURES</h2>
+<p>These words are <strong>compile-only</strong>: using one outside a
+definition gives <code>compile only</code>. They may be nested.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Structure</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flag if ... then</code></td>
+<td>Run the body if <em>flag</em> is non-zero.</td>
+</tr>
+<tr class="even">
+<td><code>flag if ... else ... then</code></td>
+<td>Choose between two bodies.</td>
+</tr>
+<tr class="odd">
+<td><code>begin ... flag until</code></td>
+<td>Repeat until <em>flag</em> is non-zero.</td>
+</tr>
+<tr class="even">
+<td><code>begin ... flag while ... repeat</code></td>
+<td>Repeat the body while <em>flag</em> is non-zero.</td>
+</tr>
+<tr class="odd">
+<td><code>limit start do ... loop</code></td>
+<td>Count <em>start</em> up by 1. Stops when the index reaches
+<em>limit</em>, so the body always runs at least once and
+<code>5 5 do</code> loops 65536 times.</td>
+</tr>
+<tr class="even">
+<td><code>limit start do ... n +loop</code></td>
+<td>Add <em>n</em> each pass. Stops when the index crosses the boundary
+between <em>limit</em>−1 and <em>limit</em>. <em>n</em> may be
+negative.</td>
+</tr>
+<tr class="odd">
+<td><code>i</code></td>
+<td>The innermost <code>do</code> loop index. Valid only inside the
+loop’s own definition.</td>
+</tr>
+<tr class="even">
+<td><code>j</code></td>
+<td>The next outer loop’s index, inside a nested <code>do</code>
+loop.</td>
+</tr>
+<tr class="odd">
+<td><code>exit</code></td>
+<td>Leave the current definition at once. Inside a <code>do</code> loop,
+write <code>unloop exit</code>.</td>
+</tr>
+<tr class="even">
+<td><code>recurse</code></td>
+<td>Call the definition being compiled.</td>
+</tr>
+</tbody>
+</table>
+<p><code>;</code> checks that every control structure was closed. A
+definition with a stray <code>if</code> or <code>begin</code> gives
+<code>unbalanced control structure</code>, and one with a stray
+<code>then</code>, <code>else</code>, <code>repeat</code>,
+<code>until</code> or <code>loop</code> gives
+<code>control structure mismatch</code>.</p>
+<h2 id="errors">ERRORS</h2>
+<p>When an error occurs <code>forth</code> prints a message, empties
+both stacks, abandons any definition in progress, <strong>discards the
+rest of the current line</strong>, and carries on with the next line.
+When reading a file, loading does not stop.</p>
+<p>An unknown word is reported as <code>?word</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>?word</code></td>
+<td><em>word</em> is not defined and is not a number.</td>
+</tr>
+<tr class="even">
+<td><code>stack underflow</code></td>
+<td>A word needed more cells than the stack held.</td>
+</tr>
+<tr class="odd">
+<td><code>stack overflow</code></td>
+<td>The data stack is full.</td>
+</tr>
+<tr class="even">
+<td><code>return stack overflow</code></td>
+<td>Calls or loops nested too deeply, for example runaway
+recursion.</td>
+</tr>
+<tr class="odd">
+<td><code>return stack underflow</code></td>
+<td><code>r&gt;</code> or an exit with nothing on the return stack.</td>
+</tr>
+<tr class="even">
+<td><code>division by zero</code></td>
+<td>The divisor of a division word was 0.</td>
+</tr>
+<tr class="odd">
+<td><code>compile only</code></td>
+<td>A control-structure word was used outside a definition.</td>
+</tr>
+<tr class="even">
+<td><code>interpret only</code></td>
+<td><code>variable</code> or <code>constant</code> was used inside a
+definition.</td>
+</tr>
+<tr class="odd">
+<td><code>unbalanced control structure</code></td>
+<td><code>;</code> was reached with an unfinished <code>if</code>,
+<code>begin</code> or <code>do</code>.</td>
+</tr>
+<tr class="even">
+<td><code>control structure mismatch</code></td>
+<td>A closing word had nothing to close.</td>
+</tr>
+<tr class="odd">
+<td><code>dictionary full</code></td>
+<td>No room left to compile, <code>,</code> or <code>allot</code>.</td>
+</tr>
+<tr class="even">
+<td><code>unfinished definition</code></td>
+<td>Input ended while a definition was still open. The half-built word
+is discarded.</td>
+</tr>
+<tr class="odd">
+<td><code>name expected</code></td>
+<td><code>:</code>, <code>variable</code> or <code>constant</code> was
+not followed by a name.</td>
+</tr>
+<tr class="even">
+<td><code>missing "</code></td>
+<td>A <code>."</code> string had no closing quote on its line.</td>
+</tr>
+<tr class="odd">
+<td><code>null cfa</code></td>
+<td>Internal error: a word with no code was executed.</td>
+</tr>
+</tbody>
+</table>
+<p>Because the rest of the line is discarded, the remaining lines of a
+multi-line definition run in interpret mode after an error inside it.
+Expect further errors, usually <code>compile only</code> or
+<code>?word</code>, until the definition’s <code>;</code>.</p>
+<h2 id="limits">LIMITS</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Resource</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dictionary</td>
+<td>8192 bytes, shared by built-in words and your definitions. While
+compiling, a definition is abandoned (<code>dictionary full</code>) once
+less than about 512 bytes remain.</td>
+</tr>
+<tr class="even">
+<td>Data stack</td>
+<td>256 bytes, which is 128 cells. The bottom 16 bytes are a guard zone,
+so 120 cells are usable.</td>
+</tr>
+<tr class="odd">
+<td>Return stack</td>
+<td>256 bytes, which is 128 cells. A call uses one cell, a
+<code>do</code> loop two, and <code>&gt;r</code> one.</td>
+</tr>
+<tr class="even">
+<td>Input line</td>
+<td>254 characters.</td>
+</tr>
+<tr class="odd">
+<td>Word name</td>
+<td>31 characters.</td>
+</tr>
+<tr class="even">
+<td>Console line (<code>key</code>, <code>accept</code>)</td>
+<td>254 characters read at a time.</td>
+</tr>
+<tr class="odd">
+<td><code>pad</code></td>
+<td>128 bytes.</td>
+</tr>
+</tbody>
+</table>
+<p>The program itself is about 8.3 KB of code and text, plus about 9.7
+KB of working storage (the dictionary, stacks and buffers).</p>
+<p>The data stack is checked before every primitive runs. This costs
+about a quarter of the speed of a tight loop. Assemble with
+<code>STACK_CHECK = 0</code> to remove the check.</p>
+<h2 id="examples">EXAMPLES</h2>
+<p>A multi-line definition:</p>
+<pre><code>: square
+  dup * ;
+
+5 square .          \ 25</code></pre>
+<p>A counted loop:</p>
+<pre><code>: countdown  0 swap do i . -1 +loop ;   \ 5 countdown prints 5 4 3 2 1 0</code></pre>
+<p>Floored division:</p>
+<pre><code>-7 2 /mod . .       \ prints 65532 1  (quotient -4 shown unsigned, remainder 1)</code></pre>
+<p>Counter variable:</p>
+<pre><code>variable n
+: bump  1 n +! ;
+bump bump bump  n @ .       \ 3</code></pre>
+<p>Running a file:</p>
+<pre><code>forth program.fs</code></pre>
+<h2 id="differences-from-standard-forth">DIFFERENCES FROM STANDARD
+FORTH</h2>
+<ul>
+<li>Names are case-sensitive and lower case.</li>
+<li><code>.</code> prints unsigned and follows the number with a
+space.</li>
+<li><code>/mod</code> is floored.</li>
+<li>A definition is hidden until <code>;</code>, so it must use
+<code>recurse</code> to call itself.</li>
+<li>Numbers are decimal only. There is no <code>base</code>,
+<code>hex</code> or <code>decimal</code>.</li>
+<li>Not provided: <code>create</code>, <code>does&gt;</code>,
+<code>execute</code>, <code>'</code>, <code>leave</code>,
+<code>?do</code>, <code>again</code>, <code>bye</code>.</li>
+<li>An error discards the rest of the line, not the whole input, and a
+file load continues after an error.</li>
+<li>A definition still open at the end of a file is reported
+(<code>unfinished definition</code>) and discarded.</li>
+</ul>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p><code>forth</code> exits with status 0 when its input ends. If
+<em>file</em> cannot be opened, the error is reported by the system and
+<code>forth</code> exits at once.</p>
+<h2 id="files">FILES</h2>
+<p><code>forth.s</code> is the 6502 assembly source, and
+<code>breadbin.inc</code> provides the system call interface it
+uses.</p>
+<h2 id="internals">INTERNALS</h2>
+<p>For people modifying the interpreter.</p>
+<ul>
+<li><strong>Threading:</strong> definitions are lists of cells. Each
+cell is either the address of a machine-code primitive, or an address
+inside the dictionary, which is entered as a colon definition. The inner
+loop is <code>next</code>.</li>
+<li><strong>Header:</strong>
+<code>[link:2][flags|length:1][name][CFA:2]</code>, followed by the
+word’s body. The high bits of the length byte are flags:
+<code>$80</code> immediate, <code>$40</code> hidden, <code>$20</code>
+compile-only. The low five bits are the name length.</li>
+<li><strong>CFA values:</strong> a primitive stores its machine-code
+address. A colon definition stores <code>$FFFF</code>, a variable
+<code>$FFFE</code>, and a constant <code>$FFFD</code>.</li>
+<li><strong>Zero page:</strong> <code>$23</code> IP, <code>$25</code>
+HERE, <code>$27</code> data stack pointer, <code>$29</code> return stack
+pointer, <code>$2B</code>–<code>$2F</code> temporaries. All of these lie
+in <code>$23</code>–<code>$2F</code>, the range
+<code>breadbin.inc</code> reserves for programs.</li>
+<li><strong>Errors:</strong> <code>throw</code> takes a message in A/X,
+restores the hardware stack to its level at the start of the current
+line, and resumes the outer interpreter. Any primitive may call it.</li>
+<li><strong>Registration:</strong> <code>REGW "name", label</code> adds
+a built-in word. <code>REGW_IMM</code> adds an immediate word, and
+<code>REGW_CIMM</code> an immediate compile-only one.</li>
+<li><strong>System dependencies:</strong> <code>SYS_CONMODE</code> (0
+cooked, 1 raw, 2 raw without cursor), <code>SYS_ISATTY</code> reports a
+non-terminal with carry set, <code>parse_dec</code> is used for unsigned
+digits only, and <code>SYS_PRINTDEC</code> prints unsigned.</li>
+</ul>
+<h2 id="see-also">SEE ALSO</h2>
+<p><em>Forth-83</em> and <em>Forth-2012</em> for the standard
+definitions of the words listed here.</p>
+</body>
+</html>
